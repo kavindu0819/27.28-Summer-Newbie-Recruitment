@@ -275,7 +275,9 @@
     const days = Math.min(full, DAYS_SHOWN);
     const lines = {};
     SUMMERS.forEach((id) => { lines[id] = totals[id].slice(0, days); });
-    const { last } = data.intakes;
+    // Today is not over, so the line stops at the last full day. Hovering still shows today's count.
+    const started = isToday('current', lines.current.length) && lines.current.length > 1;
+    const drawn = { last: lines.last, current: started ? lines.current.slice(0, -1) : lines.current };
     $('meetupNote').textContent = view === 'same'
       ? 'Pick a circle to see that marketing post.'
       : `Pick a circle to see that marketing post. ${days < full ? `First ${days} days shown, last summer gained ${end('last') - lines.last[days - 1]} more after that.` : ''}`;
@@ -305,19 +307,23 @@
 
       const dots = {};
       SUMMERS.forEach((id) => {
-        const pts = lines[id];
+        const pts = drawn[id];
         if (!pts.length) return;
         const path = pts.map((v, i) => `${i ? 'L' : 'M'}${x(i + 1)},${y(v)}`).join('');
         if (id === 'current') svg.append(s('path', { d: `${path}V${box.bottom}H${x(1)}Z`, fill: 'var(--current)', opacity: 0.16 }));
         svg.append(s('path', { d: path, fill: 'none', stroke: summerColour(id), 'stroke-width': id === 'current' ? 5 : 3, 'stroke-linejoin': 'round', 'stroke-linecap': 'round' }));
         const ex = x(pts.length);
         const tip = pts[pts.length - 1];
-        const other = lines[id === 'last' ? 'current' : 'last'];
+        const other = drawn[id === 'last' ? 'current' : 'last'];
         const above = tip >= (other[Math.min(pts.length, other.length) - 1] || 0);
-        const anchor = ex + 70 > width ? 'end' : ex - 70 < box.left ? 'start' : 'middle';
-        const cut = totals[id].length > pts.length;
+        const cut = totals[id].length > lines[id].length;
+        const words = id === 'last' && cut ? `, ${end(id)} in the end` : id === 'current' && (cut || started) ? `, ${end(id)} so far` : ` ${end(id)}`;
+        const label = narrow() && words.endsWith('so far') ? `${end(id)} so far` : data.intakes[id].name + words;
+        ruler.font = '900 16px Lato, "Segoe UI", sans-serif';
+        const half = ruler.measureText(label).width / 2;
+        const anchor = ex + half > width ? 'end' : ex - half < box.left ? 'start' : 'middle';
         if (!cut) svg.append(s('circle', { cx: ex, cy: y(tip), r: 8, fill: summerColour(id), stroke: 'var(--surface)', 'stroke-width': 3 }));
-        svg.append(s('text', { class: 'strong', x: ex, y: y(tip) + (cut ? -16 : above ? -18 : 32), 'text-anchor': anchor }, cut ? `${data.intakes[id].name}, ${end(id)} in the end` : `${data.intakes[id].name} ${end(id)}`));
+        svg.append(s('text', { class: 'strong', x: ex, y: y(tip) + (cut ? -16 : above ? -18 : 32), 'text-anchor': anchor }, label));
         dots[id] = s('circle', { r: 6, fill: summerColour(id), stroke: 'var(--surface)', 'stroke-width': 2, visibility: 'hidden' });
         svg.append(dots[id]);
       });
@@ -368,7 +374,7 @@
           dots[id].setAttribute('cx', x(i + 1)); dots[id].setAttribute('cy', y(lines[id][i])); dots[id].setAttribute('visibility', 'visible');
           return { colour: summerColour(id), value: String(lines[id][i]), label: `${data.intakes[id].name}, ${dayTitle(id, i + 1)}${isToday(id, i + 1) ? ' so far' : ''}` };
         });
-        if (rows.length === 2) {
+        if (rows.length === 2 && !isToday('current', i + 1)) {
           const gap = lines.current[i] - lines.last[i];
           rows.push({ value: gap ? `${Math.abs(gap)} ${gap > 0 ? 'ahead' : 'behind'}` : 'Level', label: gap > 0 ? 'of last summer' : gap < 0 ? 'last summer' : 'with last summer' });
         }
