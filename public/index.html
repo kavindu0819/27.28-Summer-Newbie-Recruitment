@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0566d6">
+  <title>AIESEC in CS recruitment</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M2 14V9h3v5zM6.5 14V5h3v9zM11 14V2h3v12z' fill='%23037ef3'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main id="page" aria-busy="true">
+    <div class="band">
+      <div class="wrap">
+        <header class="top">
+          <h1>AIESEC in CS recruitment</h1>
+          <div class="refresh">
+            <p id="updated" role="status">Loading totals</p>
+            <button id="refresh" type="button">Refresh</button>
+          </div>
+        </header>
+        <section class="summary" aria-label="Summary" id="summary"></section>
+      </div>
+    </div>
+
+    <div class="wrap">
+    <p id="message" class="message" role="alert" hidden></p>
+
+    <div id="content" hidden>
+      <div class="tabs" role="tablist" aria-label="Analysis">
+        <button type="button" role="tab" id="tab-growth" aria-controls="panel-growth" aria-selected="true">Growth</button>
+        <button type="button" role="tab" id="tab-daily" aria-controls="panel-daily" aria-selected="false" tabindex="-1">Per day</button>
+        <button type="button" role="tab" id="tab-marketing" aria-controls="panel-marketing" aria-selected="false" tabindex="-1">Marketing</button>
+        <button type="button" role="tab" id="tab-faculty" aria-controls="panel-faculty" aria-selected="false" tabindex="-1">Faculty</button>
+        <button type="button" role="tab" id="tab-year" aria-controls="panel-year" aria-selected="false" tabindex="-1">Year</button>
+        <button type="button" role="tab" id="tab-facultyYear" aria-controls="panel-facultyYear" aria-selected="false" tabindex="-1">Faculty by year</button>
+        <button type="button" role="tab" id="tab-referral" aria-controls="panel-referral" aria-selected="false" tabindex="-1">Referral</button>
+        <button type="button" role="tab" id="tab-motivation" aria-controls="panel-motivation" aria-selected="false" tabindex="-1">Motivation</button>
+        <button type="button" role="tab" id="tab-hours" aria-controls="panel-hours" aria-selected="false" tabindex="-1">Time of day</button>
+        <button type="button" role="tab" id="tab-cleaning" aria-controls="panel-cleaning" aria-selected="false" tabindex="-1">Cleaning</button>
+      </div>
+
+      <div class="panel">
+        <div class="head">
+          <h2 id="title"></h2>
+          <fieldset class="switch" id="switch">
+            <legend class="hidden">What to compare</legend>
+            <label><input type="radio" name="view" value="everyone" checked><span>Everyone</span></label>
+            <label><input type="radio" name="view" value="same"><span>Same number of days</span></label>
+          </fieldset>
+        </div>
+        <p id="viewNote" class="muted"></p>
+        <div role="tabpanel" id="panel-growth" aria-labelledby="tab-growth">
+          <p id="meetupNote" class="muted"></p>
+          <div id="growthLegend" class="legend"></div>
+          <div class="explore" id="explore">
+            <div id="growth" class="chart"></div>
+            <aside id="post" aria-live="polite" hidden></aside>
+          </div>
+        </div>
+        <div role="tabpanel" id="panel-daily" aria-labelledby="tab-daily" hidden>
+          <div id="dailyLegend" class="legend"></div>
+          <div class="two">
+            <div><h3 id="dailyCurrentTitle"></h3><div id="dailyCurrent" class="chart"></div></div>
+            <div><h3 id="dailyLastTitle"></h3><div id="dailyLast" class="chart"></div></div>
+          </div>
+        </div>
+        <div role="tabpanel" id="panel-marketing" aria-labelledby="tab-marketing" hidden>
+          <p class="muted">Sign ups in the 24 hours before and after each post. Events and deadlines push numbers up too, so read this as a guide.</p>
+          <div class="two" id="posts"></div>
+        </div>
+        <div role="tabpanel" id="panel-faculty" aria-labelledby="tab-faculty" hidden>
+          <div id="share-faculty" class="share"></div>
+        </div>
+        <div role="tabpanel" id="panel-year" aria-labelledby="tab-year" hidden>
+          <div id="share-year" class="share"></div>
+        </div>
+        <div role="tabpanel" id="panel-facultyYear" aria-labelledby="tab-facultyYear" hidden>
+          <div id="facultyYear" class="two"></div>
+        </div>
+        <div role="tabpanel" id="panel-referral" aria-labelledby="tab-referral" hidden>
+          <div id="share-referral" class="share"></div>
+        </div>
+        <div role="tabpanel" id="panel-motivation" aria-labelledby="tab-motivation" hidden>
+          <div id="share-motivation" class="share"></div>
+        </div>
+        <div role="tabpanel" id="panel-hours" aria-labelledby="tab-hours" hidden>
+          <p class="muted">Share of each summer's people</p>
+          <div id="hoursLegend" class="legend"></div>
+          <div id="hours" class="chart"></div>
+        </div>
+        <div role="tabpanel" id="panel-cleaning" aria-labelledby="tab-cleaning" hidden>
+          <p class="muted">Covers each full intake</p>
+          <div id="cleaning" class="scroll"></div>
+          <div id="checks"></div>
+        </div>
+      </div>
+    </div>
+
+    <div id="skeleton" aria-hidden="true">
+      <div class="bone"></div>
+    </div>
+    <noscript><p class="message">This dashboard needs JavaScript to draw its charts.</p></noscript>
+    </div>
+  </main>
+  <div id="tip" role="status" hidden></div>
+  <script src="app.js"></script>
+</body>
+</html>
