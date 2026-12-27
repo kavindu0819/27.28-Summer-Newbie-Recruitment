@@ -1,0 +1,3 @@
+Create a file next to this one called SheetId.js with one line:
+
+const SHEET_ID = 'the long code between /d/ and /edit in the sheet link';
