@@ -1,0 +1,15 @@
+# Private: which sheet to read. Pushed to Apps Script by clasp, never to GitHub.
+apps-script/SheetId.js
+.clasp.json
+.clasprc.json
+node_modules/
+
+# Never commit sign up data
+*.csv
+*.tsv
+*.xlsx
+*.xls
+data/
+
+# Local tool settings
+.claude/
