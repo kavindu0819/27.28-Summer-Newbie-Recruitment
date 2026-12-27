@@ -1,0 +1,11 @@
+{
+  "name": "aiesec-cs-recruitment-dashboard",
+  "private": true,
+  "scripts": {
+    "test": "node --test",
+    "dev": "node scripts/dev.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
