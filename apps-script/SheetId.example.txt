@@ -1,3 +1,8 @@
-Create a file next to this one called SheetId.js with one line:
+Create a file next to this one called SheetId.js with these lines.
+Each ID is the long code between /d/ and /edit in the sheet link.
 
-const SHEET_ID = 'the long code between /d/ and /edit in the sheet link';
+const SHEET_ID = 'the sign up sheet';
+const TASK_SHEET_IDS = {
+  last: "last summer's newbie task sheet",
+  current: "this summer's newbie task sheet",
+};

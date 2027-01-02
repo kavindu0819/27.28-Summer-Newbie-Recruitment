@@ -52,6 +52,23 @@ const SETTINGS = {
     ],
   },
 
+  // The newbie task forms. Their sheet IDs are private, so they live in SheetId.js.
+  // opened is day 1 on the chart. Rows before countFrom are our own tests.
+  task: {
+    last: { tabName: 'Form Responses 1', opened: '2026-01-14', deadline: '2026-01-20' },
+    current: { tabName: 'Sheet1', opened: '2027-01-01', deadline: '2027-01-08', countFrom: '2027-01-01 22:00:00' },
+    // How each question starts in row 1 of the task sheets.
+    headings: {
+      TIMESTAMP: ['Timestamp', 'Submitted at'],
+      EMAIL: ['Email'],
+      NAME: ["What's your name"],
+      PHONE: ['Your contact number'],
+      FACULTY: ['Faculty of study'],
+      BATCH: ['Batch'],
+      DISTRICT: ['What district'],
+    },
+  },
+
   // Batch answers that mean 1st year.
   firstYearBatches: ['25', '2025'],
 
