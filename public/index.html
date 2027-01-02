@@ -24,6 +24,10 @@
             <button id="refresh" type="button">Refresh</button>
           </div>
         </header>
+        <div class="modes" id="modes" role="group" aria-label="What to look at" hidden>
+          <button type="button" id="mode-signups" aria-pressed="true">Sign ups</button>
+          <button type="button" id="mode-task" aria-pressed="false">Newbie task</button>
+        </div>
         <section class="summary" aria-label="Summary" id="summary"></section>
       </div>
     </div>
@@ -32,7 +36,7 @@
     <p id="message" class="message" role="alert" hidden></p>
 
     <div id="content" hidden>
-      <div class="tabs" role="tablist" aria-label="Analysis">
+      <div class="tabs" id="tabs-signups" role="tablist" aria-label="Sign up analysis">
         <button type="button" role="tab" id="tab-growth" aria-controls="panel-growth" aria-selected="true">Growth</button>
         <button type="button" role="tab" id="tab-daily" aria-controls="panel-daily" aria-selected="false" tabindex="-1">Per day</button>
         <button type="button" role="tab" id="tab-marketing" aria-controls="panel-marketing" aria-selected="false" tabindex="-1">Marketing</button>
@@ -43,6 +47,14 @@
         <button type="button" role="tab" id="tab-motivation" aria-controls="panel-motivation" aria-selected="false" tabindex="-1">Motivation</button>
         <button type="button" role="tab" id="tab-hours" aria-controls="panel-hours" aria-selected="false" tabindex="-1">Time of day</button>
         <button type="button" role="tab" id="tab-cleaning" aria-controls="panel-cleaning" aria-selected="false" tabindex="-1">Cleaning</button>
+      </div>
+      <div class="tabs" id="tabs-task" role="tablist" aria-label="Newbie task analysis" hidden>
+        <button type="button" role="tab" id="tab-task-progress" aria-controls="panel-task-progress" aria-selected="false" tabindex="-1">Progress</button>
+        <button type="button" role="tab" id="tab-task-signups" aria-controls="panel-task-signups" aria-selected="false" tabindex="-1">Sign up to task</button>
+        <button type="button" role="tab" id="tab-task-faculty" aria-controls="panel-task-faculty" aria-selected="false" tabindex="-1">Faculty</button>
+        <button type="button" role="tab" id="tab-task-batch" aria-controls="panel-task-batch" aria-selected="false" tabindex="-1">Batch</button>
+        <button type="button" role="tab" id="tab-task-district" aria-controls="panel-task-district" aria-selected="false" tabindex="-1">District</button>
+        <button type="button" role="tab" id="tab-task-cleaning" aria-controls="panel-task-cleaning" aria-selected="false" tabindex="-1">Cleaning</button>
       </div>
 
       <div class="panel">
@@ -99,6 +111,31 @@
           <div id="cleaning" class="scroll"></div>
           <div id="checks"></div>
         </div>
+        <div role="tabpanel" id="panel-task-progress" aria-labelledby="tab-task-progress" hidden>
+          <p class="muted" id="taskLate"></p>
+          <div class="two">
+            <div><h3 id="taskDailyCurrentTitle"></h3><div id="taskDailyCurrent" class="chart"></div></div>
+            <div><h3 id="taskDailyLastTitle"></h3><div id="taskDailyLast" class="chart"></div></div>
+          </div>
+        </div>
+        <div role="tabpanel" id="panel-task-signups" aria-labelledby="tab-task-signups" hidden>
+          <p class="muted">Matched by email or phone number. Faculty is the one they gave when they signed up.</p>
+          <div id="taskSignUps"></div>
+        </div>
+        <div role="tabpanel" id="panel-task-faculty" aria-labelledby="tab-task-faculty" hidden>
+          <div id="taskFaculty" class="share"></div>
+        </div>
+        <div role="tabpanel" id="panel-task-batch" aria-labelledby="tab-task-batch" hidden>
+          <div id="taskBatch" class="share"></div>
+        </div>
+        <div role="tabpanel" id="panel-task-district" aria-labelledby="tab-task-district" hidden>
+          <p class="muted">Share of each summer's people</p>
+          <div id="taskDistrict" class="two"></div>
+        </div>
+        <div role="tabpanel" id="panel-task-cleaning" aria-labelledby="tab-task-cleaning" hidden>
+          <div id="taskCleaning" class="scroll"></div>
+          <div id="taskChecks"></div>
+        </div>
       </div>
     </div>
 
@@ -109,6 +146,7 @@
     </div>
   </main>
   <div id="tip" role="status" hidden></div>
+  <script src="task.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

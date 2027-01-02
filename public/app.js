@@ -7,6 +7,7 @@
     referral: 'How they heard about us', motivation: 'Why they want to join', hours: 'Time of day people sign up', cleaning: 'How the form rows were cleaned',
   };
   const TABS = Object.keys(TITLES);
+  const isTask = (id) => id.startsWith('task-');
   const COLOURS = ['--c1', '--c2', '--c3', '--c4', '--c5'];
   const SUMMERS = ['last', 'current'];
   const MESSAGES = {
@@ -18,7 +19,8 @@
 
   let data = null;
   let view = 'everyone';
-  let tab = TABS.includes(location.hash.slice(1)) ? location.hash.slice(1) : 'growth';
+  let tab = 'growth';
+  const lastTab = { signups: 'growth', task: 'task-progress' }; // the tab each side was left on
   let loadedAt = 0;
   let picked = null; // the campaign opened on the growth graph: { id, i }
   const redraw = new Map();
@@ -157,6 +159,7 @@
     const wait = cur.meetupDay - (data.today || 0);
     const countdown = wait > 1 ? `${wait} days to go` : wait === 1 ? 'Tomorrow' : wait === 0 ? 'Today' : 'Finished';
     const block = (cls, title, value, note) => h('dl', { class: cls }, h('dt', {}, title), h('dd', {}, value), h('dd', { class: 'note' }, note));
+    if (isTask(tab)) { $('summary').replaceChildren(...task.summary(block)); return; }
     $('summary').replaceChildren(
       block('main', 'People so far this summer', String(cur.cleaning.people), data.today ? `${today} new today, day ${data.today}` : 'Not started yet'),
       block('sky', 'Last summer, same day', String(then), `by the end of day ${data.completeDays}`),
@@ -478,10 +481,9 @@
     return `M${p(from, R)}A${R},${R} 0 ${big} 1 ${p(to, R)}L${p(to, r)}A${r},${r} 0 ${big} 0 ${p(from, r)}Z`;
   }
 
-  function drawShare(field) {
-    const title = TITLES[field];
-      const views = {};
-      SUMMERS.forEach((id) => { views[id] = data.intakes[id].views[view]; });
+  // views: the numbers for each summer. box: where the donuts go. The newbie task passes its own.
+  function drawShare(field, views, box) {
+      const title = TITLES[tab];
       const labels = data.labels[field].filter((l) => SUMMERS.some((id) => views[id][field][l]));
       const slices = [];
       const rows = {};
@@ -529,7 +531,7 @@
         rows[label] = r;
         return r;
       });
-      $(`share-${field}`).replaceChildren(h('div', { class: 'donuts' }, ...donuts),
+      $(box || `share-${field}`).replaceChildren(h('div', { class: 'donuts' }, ...donuts),
         h('table', { class: 'shares' },
           h('thead', {}, h('tr', {}, h('th', { scope: 'col' }, h('span', { class: 'hidden' }, title)), ...SUMMERS.map((id) => h('th', { scope: 'col' }, data.intakes[id].name)))),
           h('tbody', {}, ...body)));
@@ -596,34 +598,51 @@
     $('checks').replaceChildren(h('h3', {}, 'Needs checking'), ...(notes.length ? notes : ['Nothing right now. Every answer was recognised.']).map((n) => h('p', {}, n)));
   }
 
+  const signUpViews = () => Object.fromEntries(SUMMERS.map((id) => [id, data.intakes[id].views[view]]));
   const DRAW = {
     growth: drawGrowth,
     daily: drawDaily,
     marketing: drawMarketing,
-    faculty: () => drawShare('faculty'),
-    year: () => drawShare('year'),
+    faculty: () => drawShare('faculty', signUpViews()),
+    year: () => drawShare('year', signUpViews()),
     facultyYear: drawFacultyYear,
-    referral: () => drawShare('referral'),
-    motivation: () => drawShare('motivation'),
+    referral: () => drawShare('referral', signUpViews()),
+    motivation: () => drawShare('motivation', signUpViews()),
     hours: drawHours,
     cleaning: drawCleaning,
   };
 
+  // Adds the newbie task tabs from task.js.
+  const task = window.taskView({
+    $, h, s, sum, share, whole, people, dateName, summerColour, draw, frame, niceTicks, dayTicks, columns, flag, drawShare, showTip,
+    labels: (field) => data.labels[field],
+  });
+  Object.assign(TITLES, task.titles);
+  Object.assign(DRAW, task.draw);
+  const TASK_TABS = Object.keys(task.titles);
+  if (Object.hasOwn(TITLES, location.hash.slice(1))) tab = location.hash.slice(1);
+
   function drawTab() {
     hideTip();
-    TABS.forEach((id) => {
+    const side = isTask(tab) ? 'task' : 'signups';
+    lastTab[side] = tab;
+    ['signups', 'task'].forEach((m) => {
+      $(`tabs-${m}`).hidden = m !== side;
+      $(`mode-${m}`).setAttribute('aria-pressed', m === side);
+    });
+    [...TABS, ...TASK_TABS].forEach((id) => {
       const on = id === tab;
       $(`tab-${id}`).setAttribute('aria-selected', on);
       $(`tab-${id}`).tabIndex = on ? 0 : -1;
       $(`panel-${id}`).hidden = !on;
     });
     $('title').textContent = TITLES[tab];
-    const fixed = tab === 'cleaning' || tab === 'marketing';
+    const fixed = tab === 'cleaning' || tab === 'marketing' || isTask(tab);
     $('switch').hidden = fixed;
     $('viewNote').hidden = fixed || view === 'everyone';
     $('viewNote').textContent = `Both summers up to the end of day ${data.completeDays}`;
     DRAW[tab]();
-    const strip = document.querySelector('.tabs');
+    const strip = $(`tabs-${side}`);
     const b = $(`tab-${tab}`);
     strip.scrollLeft = b.offsetLeft - strip.offsetLeft - (strip.clientWidth - b.offsetWidth) / 2;
   }
@@ -637,6 +656,10 @@
   function drawAll() {
     $('skeleton').hidden = true;
     $('content').hidden = false;
+    // No task numbers yet: show only the sign ups, with no switch.
+    $('modes').hidden = !data.task;
+    if (data.task) task.use(data.task);
+    else if (isTask(tab)) tab = 'growth';
     drawSummary(); drawTab();
   }
 
@@ -648,7 +671,9 @@
   function showUpdated() {
     const at = new Date(data.updatedAt);
     $('updated').textContent = `Last updated ${at.toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true, timeZone: 'Asia/Colombo' })}`;
-    say(Date.now() - at > 2.5 * HOUR ? 'These totals are more than two hours old. The hourly update may have stopped.' : '');
+    const old = (time) => Date.now() - new Date(time) > 2.5 * HOUR;
+    say(old(at) ? 'These totals are more than two hours old. The hourly update may have stopped.'
+      : data.task && old(data.task.updatedAt) ? 'The newbie task numbers are more than two hours old. The script may not be able to open the task sheets.' : '');
   }
 
   async function load() {
@@ -679,17 +704,18 @@
 
   $('refresh').addEventListener('click', load);
   document.querySelectorAll('input[name=view]').forEach((i) => i.addEventListener('change', () => { view = i.value; if (data) drawTab(); }));
-  TABS.forEach((id, i) => {
+  Object.entries(lastTab).forEach(([side]) => $(`mode-${side}`).addEventListener('click', () => { openTab(lastTab[side]); drawSummary(); }));
+  [TABS, TASK_TABS].forEach((list) => list.forEach((id, i) => {
     $(`tab-${id}`).addEventListener('click', () => openTab(id));
     $(`tab-${id}`).addEventListener('keydown', (e) => {
-      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: TABS.length - 1 }[e.key];
+      const to = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: list.length - 1 }[e.key];
       if (to === undefined) return;
       e.preventDefault();
-      const next = TABS[(to + TABS.length) % TABS.length];
+      const next = list[(to + list.length) % list.length];
       openTab(next);
       $(`tab-${next}`).focus();
     });
-  });
+  }));
   view = document.querySelector('input[name=view]:checked').value;
   addEventListener('scroll', hideTip, { passive: true });
   setInterval(load, HOUR);
