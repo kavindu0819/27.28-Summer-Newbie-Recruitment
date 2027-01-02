@@ -4,6 +4,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const Core = require('../apps-script/Core.js');
+const Task = require('../apps-script/Task.js');
 const SETTINGS = require('../apps-script/Settings.js');
 const api = require('../api/totals.js');
 
@@ -31,7 +32,20 @@ function madeUp() {
   };
   add('2025-12-25', 40, 420);
   add('2026-12-20', 9, 160);
-  return JSON.stringify(Core.build(rows, SETTINGS, '2026-12-28 12:00:00', new Date().toISOString()).totals);
+  // Some of the made up sign ups also send the newbie task.
+  const answers = (from, to, start, days, chance) => rows.filter((r) => r.TIMESTAMP >= from && r.TIMESTAMP < to && random() < chance).map((r) => ({
+    ...r,
+    TIMESTAMP: new Date(Date.parse(start) + Math.floor(random() ** 0.5 * days) * 86400000 + 43200000).toISOString().slice(0, 19).replace('T', ' '),
+    BATCH: pick(['Batch 25', 'Batch 24', 'Batch 23']),
+    DISTRICT: pick(['Colombo', 'Gampaha', 'Matara', 'Kalutara', 'Kandy', 'Galle', 'Jaffna']),
+  }));
+  const now = '2027-01-05 12:00:00';
+  const iso = new Date().toISOString();
+  const { totals, signUps } = Core.build(rows, SETTINGS, now, iso);
+  const last = answers('2025-12', '2026-03', '2026-01-14', 9, 0.4);
+  const current = answers('2026-12', '2027-03', '2027-01-02', 3, 0.2);
+  totals.task = Task.build({ last, current }, signUps, SETTINGS, now, iso).totals;
+  return JSON.stringify(totals);
 }
 
 http.createServer((req, res) => {
