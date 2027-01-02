@@ -8,6 +8,11 @@ const Core = (function () {
     year: ['1st', '2nd', '3rd', '4th', '5th', 'Other'],
     referral: ['Friend', 'Uni session', 'Event', 'Social media', 'Other'],
     motivation: ['Personal development', 'Global networking', 'Leadership experience', 'Impact of AIESEC', 'Other'],
+    // Only the newbie task form asks for these two.
+    batch: ['Batch 26', 'Batch 25', 'Batch 24', 'Batch 23', 'Batch 22 or older', 'Other'],
+    district: ['Ampara', 'Anuradhapura', 'Badulla', 'Batticaloa', 'Colombo', 'Galle', 'Gampaha', 'Hambantota', 'Jaffna', 'Kalutara', 'Kandy', 'Kegalle',
+      'Kilinochchi', 'Kurunegala', 'Mannar', 'Matale', 'Matara', 'Moneragala', 'Mullaitivu', 'Nuwara Eliya', 'Polonnaruwa', 'Puttalam', 'Ratnapura',
+      'Trincomalee', 'Vavuniya', 'Other'],
   };
 
   const FACULTY = {
@@ -71,6 +76,16 @@ const Core = (function () {
     return { label: 'Other', known: k === 'other' };
   }
 
+  // What identifies a person: their email, and the last 9 digits of their phone.
+  function ids(r) {
+    const email = key(r.EMAIL);
+    const digits = text(r.PHONE).replace(/\D/g, '');
+    const out = [];
+    if (email) out.push('e:' + email);
+    if (digits.length >= 9) out.push('p:' + digits.slice(-9));
+    return out;
+  }
+
   // Groups rows that share an email or the last 9 phone digits, following chains.
   function groupPeople(rows) {
     const parent = rows.map((_, i) => i);
@@ -80,12 +95,7 @@ const Core = (function () {
     };
     const seen = new Map();
     rows.forEach((r, i) => {
-      const email = key(r.EMAIL);
-      const digits = text(r.PHONE).replace(/\D/g, '');
-      const ids = [];
-      if (email) ids.push('e:' + email);
-      if (digits.length >= 9) ids.push('p:' + digits.slice(-9));
-      ids.forEach((id) => {
+      ids(r).forEach((id) => {
         if (seen.has(id)) parent[find(i)] = find(seen.get(id));
         else seen.set(id, i);
       });
@@ -119,6 +129,7 @@ const Core = (function () {
         year: year(latest.BATCH, settings),
         referral: referral(latest.REFERRAL),
         motivation: motivation(latest.MOTIVATION),
+        ids: group.flatMap(ids),
         latest,
       };
     });
@@ -197,7 +208,7 @@ const Core = (function () {
     const stamped = [];
     let unreadable = 0;
     records.forEach((r) => {
-      if (COLUMNS.every((c) => text(r[c]) === '')) return;
+      if (Object.keys(r).every((c) => c === 'sheetRow' || text(r[c]) === '')) return;
       const stamp = parseStamp(r.TIMESTAMP);
       if (stamp) stamped.push(Object.assign({}, r, { stamp }));
       else unreadable += 1;
@@ -214,10 +225,12 @@ const Core = (function () {
     const needsChecking = [];
     const details = [];
     const intakes = {};
+    const signUps = {}; // never published, only used to see who did the newbie task
 
     ['last', 'current'].forEach((id) => {
       const intake = settings.intakes[id];
       const { people, cleaning } = cleanIntake(stamped, intake, settings);
+      signUps[id] = people;
       const lastDate = intake.end && intake.end < now.slice(0, 10) ? intake.end : now.slice(0, 10);
       const days = people.reduce((m, p) => Math.max(m, p.day), lastDate < intake.day1 ? 0 : dayNumber(lastDate, intake.day1));
       const same = people.filter((p) => p.day <= completeDays);
@@ -246,23 +259,25 @@ const Core = (function () {
     return {
       totals: { version: 1, updatedAt, today, completeDays, unreadableDates: unreadable, labels: LABELS, intakes, needsChecking },
       details,
+      signUps,
     };
   }
 
   // Last line of defence: refuses to publish any text that is not on this fixed list.
   function assertOnlyTotals(totals, settings) {
-    const allowed = new Set(['Faculty', 'Year', 'Referral', 'Motivation', settings.intakes.last.name, settings.intakes.current.name]);
+    const allowed = new Set(['Faculty', 'Year', 'Referral', 'Motivation', 'Batch', 'District', settings.intakes.last.name, settings.intakes.current.name]);
     Object.values(settings.periods).forEach((list) => list.forEach((p) => allowed.add(p.name)));
     Object.values(settings.marketing).forEach((list) => list.forEach((post) => allowed.add(post.title)));
     Object.values(LABELS).forEach((list) => list.forEach((l) => allowed.add(l)));
     const keys = new Set(['version', 'updatedAt', 'today', 'completeDays', 'unreadableDates', 'labels', 'intakes', 'needsChecking',
       'last', 'current', 'name', 'day1', 'meetup', 'meetupDay', 'cleaning', 'daily', 'views', 'everyone', 'same', 'rows', 'repeats', 'tests', 'otherEntity', 'people',
-      'faculty', 'year', 'referral', 'motivation', 'facultyYear', 'hours', 'intake', 'column', 'marketing', 'at', 'title', 'day', 'before', 'after', 'image', 'periods', 'from', 'to']);
+      'faculty', 'year', 'referral', 'motivation', 'facultyYear', 'hours', 'intake', 'column', 'marketing', 'at', 'title', 'day', 'before', 'after', 'image', 'periods', 'from', 'to',
+      'task', 'opened', 'deadline', 'deadlineDay', 'notSignedUp', 'late', 'signUps', 'done', 'batch', 'district']);
     (function walk(v, at) {
       if (typeof v === 'number') return;
       if (typeof v === 'string') {
         if (at === 'updatedAt' && /^\d{4}-\d\d-\d\dT[\d:.]+Z$/.test(v)) return;
-        if ((at === 'day1' || at === 'meetup') && /^\d{4}-\d\d-\d\d$/.test(v)) return;
+        if (['day1', 'meetup', 'opened', 'deadline'].includes(at) && /^\d{4}-\d\d-\d\d$/.test(v)) return;
         if ((at === 'at' || at === 'from' || at === 'to') && /^\d{4}-\d\d-\d\d \d\d:\d\d$/.test(v)) return;
         if (at === 'image' && /^(last|current)-\d\d\.jpg$/.test(v)) return;
         if (!allowed.has(v)) throw new Error('Stopped: unexpected text in the totals.');
@@ -297,7 +312,7 @@ const Core = (function () {
     return differences;
   }
 
-  return { COLUMNS, LABELS, parseStamp, dayNumber, build, assertOnlyTotals, compareExpected };
+  return { COLUMNS, LABELS, text, key, ids, parseStamp, dayNumber, stampRows, groupPeople, faculty, countBy, build, assertOnlyTotals, compareExpected };
 })();
 
 if (typeof module !== 'undefined') module.exports = Core;
