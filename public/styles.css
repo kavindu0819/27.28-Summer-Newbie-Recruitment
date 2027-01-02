@@ -72,6 +72,12 @@ h3 { font-size: 18px; font-weight: 700; }
 
 .message { margin: var(--s4) 0 0; padding: var(--s3) 20px; border-radius: var(--radius); background: var(--raised); }
 
+/* Switch between the sign ups and the newbie task */
+.modes { display: inline-flex; gap: var(--s1); margin-top: var(--s3); padding: var(--s1); border-radius: 14px; background: var(--dark-ink); }
+.modes button { min-height: 44px; padding: 0 20px; border: 0; border-radius: 10px; background: none; color: var(--on-band); font: inherit; font-weight: 700; cursor: pointer; }
+.modes button:hover { background: var(--raised); }
+.modes button[aria-pressed=true] { background: var(--ink); color: var(--dark-ink); }
+
 /* Tabs */
 .tabs { display: flex; gap: var(--s4); margin: var(--s3) 0; overflow-x: auto; scrollbar-width: none; }
 .tabs::-webkit-scrollbar { display: none; }
@@ -170,13 +176,21 @@ tbody tr + tr > * { border-top: 1px solid var(--grid); }
 tfoot > tr > *, tr.sum > * { font-weight: 900; border-top: 2px solid var(--axis) !important; }
 td.zero { color: var(--muted); font-weight: 400; }
 td small { font-size: 15px; font-weight: 400; color: var(--muted); display: inline-block; min-width: 46px; }
+.bars { table-layout: fixed; margin-top: var(--s3); }
+.two > .bars { margin-top: 0; align-self: start; }
+.bars th, .bars td { padding: var(--s2); text-align: left; }
+.bars td > div { display: flex; align-items: center; gap: var(--s2); }
+.bars td > div > span:first-child { flex: none; min-width: 76px; }
+.bars td small { margin-left: var(--s2); min-width: 0; }
+.bars .track { flex: 1; }
+#taskSignUps .bars td > div > span:first-child { min-width: 128px; }
 .name { display: inline-flex; align-items: center; gap: 12px; }
 .shares tbody tr:hover, .shares tbody tr.on { background: var(--raised); }
 .scroll { overflow-x: auto; }
-#cleaning { max-width: 640px; margin-top: var(--s3); }
+#cleaning, #taskCleaning { max-width: 640px; margin-top: var(--s3); }
 caption { text-align: left; font-weight: 700; font-size: 18px; padding: 0 var(--s2) var(--s1); }
-#checks { margin-top: var(--s4); color: var(--muted); }
-#checks h3 { color: var(--ink); }
+#checks, #taskChecks { margin-top: var(--s4); color: var(--muted); }
+#checks h3, #taskChecks h3 { color: var(--ink); }
 
 #tip {
   position: fixed; z-index: 10; top: 0; left: 0; pointer-events: none; min-width: 150px; max-width: min(400px, calc(100vw - 16px));
@@ -218,4 +232,10 @@ caption { text-align: left; font-weight: 700; font-size: 18px; padding: 0 var(--
   table { font-size: 16px; }
   th, td { padding: 10px var(--s1); }
   td small { min-width: 40px; }
+  .modes { display: flex; }
+  .bars td > div { display: block; }
+  .bars .track { display: block; height: 8px; margin-top: var(--s1); }
+  .bars td small { min-width: 0; }
+  #taskSignUps .bars td small { display: block; margin-left: 0; }
+  .modes button { flex: 1; }
 }
